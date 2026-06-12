@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Professor Moreira Mobile - Despesas e Receitas Antecipadas</title>
+<style>
+:root {
+  --azul:#071f49; --azul2:#0c3b78; --dourado:#f6c453; --bg:#f5f7fb;
+  --verde:#18a058; --vermelho:#d93025; --cinza:#e9eef7; --texto:#111827;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--texto);}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:white;box-shadow:0 0 25px #0002;position:relative;overflow:hidden}
+.header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:white;padding:14px 16px 12px;position:sticky;top:0;z-index:10}
+.header h1{font-size:17px;margin:0 0 4px;font-weight:900;letter-spacing:.2px}
+.header p{font-size:12px;margin:0;opacity:.9}
+.screen{display:none;padding:18px 16px 92px;min-height:calc(100vh - 68px);animation:fade .25s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lock{min-height:100vh;background:linear-gradient(180deg,#071f49,#0c3b78);color:white;padding:32px 18px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.logo{width:96px;height:96px;border:3px solid var(--dourado);border-radius:28px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;background:#ffffff12}
+.lock h2{font-size:25px;margin:0 0 8px}
+.lock p{font-size:15px;line-height:1.45;opacity:.94}
+input{width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;margin:14px 0;color:#111}
+.btn{border:0;border-radius:16px;padding:14px 16px;font-size:15px;font-weight:900;cursor:pointer;background:var(--azul);color:white;box-shadow:0 6px 16px #0002}
+.btn.secondary{background:#fff;color:var(--azul);border:2px solid #dfe7f5;box-shadow:none}
+.btn.gold{background:var(--dourado);color:#13213d}
+.btn.green{background:var(--verde);color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border:1px solid #dde6f5;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 20px #071f4910}
+.card h3{margin:0 0 10px;color:var(--azul);font-size:18px}
+.badge{display:inline-block;background:#e9f1ff;color:var(--azul);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900;margin:4px 4px 4px 0}
+.launch{background:#fff8dc;border:2px solid #f6c453;border-radius:16px;padding:13px;margin:12px 0;font-family:Arial,sans-serif}
+.launch b{color:#6b4300}
+.launch .entry{background:white;border-radius:12px;padding:10px;margin:8px 0;border-left:5px solid var(--dourado);font-weight:800}
+.track{display:grid;gap:12px;margin-top:16px}
+.step{display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #dce6f4;border-radius:18px;padding:14px}
+.num{min-width:42px;height:42px;border-radius:50%;background:var(--azul);color:white;display:flex;align-items:center;justify-content:center;font-weight:900}
+.step.done .num{background:var(--verde)}
+.flip{height:320px;perspective:1000px;margin-top:18px}
+.flip-inner{height:100%;transition:.45s;transform-style:preserve-3d;position:relative}
+.flip.virado .flip-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:900;line-height:1.25;box-shadow:0 10px 25px #0002}
+.front{background:#ffe5ee;color:#581326;border:2px solid #ffc2d4}
+.back{background:#dff0ff;color:#092c55;border:2px solid #acd9ff;transform:rotateY(180deg);font-size:21px}
+.progress{height:10px;background:#d9e3f3;border-radius:999px;overflow:hidden;margin:10px 0}
+.bar{height:100%;width:0;background:var(--verde);transition:.25s}
+.questionBox{white-space:pre-wrap;background:#fff;border:1px solid #dde6f5;border-radius:18px;padding:15px;font-size:15px;line-height:1.38;box-shadow:0 8px 20px #071f4910}
+.options{display:grid;gap:9px;margin-top:14px}
+.opt{text-align:left;padding:13px;border-radius:14px;border:2px solid #dce6f4;background:#f8fafc;color:#111;font-weight:800}
+.opt.sel{background:#e9f1ff;border-color:#0c3b78}
+.correct{background:#e6f7ed!important;border-color:var(--verde)!important}
+.wrong{background:#fdecec!important;border-color:var(--vermelho)!important}
+.answerBox{font-size:22px;font-weight:900;text-align:center;background:#e6f7ed;color:#0f6b3a;border-radius:18px;padding:20px;margin:18px 0}
+.nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:520px;background:white;border-top:1px solid #d9e3f3;padding:10px;display:flex;gap:8px;z-index:20}
+.nav .btn{flex:1;padding:13px 8px;border-radius:14px}
+.small{font-size:13px;color:#5b6472;line-height:1.45}
+.hidden{display:none!important}
+.notice{font-size:13px;color:#fff;background:#ffffff1c;border:1px solid #ffffff44;border-radius:14px;padding:10px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="lock" class="lock">
+    <div class="logo">PM</div>
+    <h2>Despesas e Receitas Antecipadas</h2>
+    <p>Curso de Contabilidade Professor Moreira</p>
+    <input id="studentName" placeholder="Digite seu nome completo">
+    <button class="btn gold" onclick="sendWhatsApp()">Enviar nome para o WhatsApp e liberar</button>
+    <div class="notice">A trilha será liberada após tocar no botão de envio para o WhatsApp.</div>
+  </section>
+
+  <div id="main" class="hidden">
+    <div class="header">
+      <h1>Curso de Contabilidade Professor Moreira</h1>
+      <p>WhatsApp: (61) 98532-3574 • Trilha Mobile</p>
+    </div>
+
+    <section id="home" class="screen active">
+      <div class="card">
+        <h3>Trilha de Estudo</h3>
+        <p class="small">Siga a ordem: explicação textual, lançamentos, flashcards e quiz.</p>
+      </div>
+      <div class="track">
+        <div class="step" onclick="go('texto')"><div class="num">1</div><div><b>Explicação textual</b><br><span class="small">Conceitos, classificação e competência.</span></div></div>
+        <div class="step" onclick="go('lancamentos')"><div class="num">2</div><div><b>Lançamentos contábeis</b><br><span class="small">Contratação, recebimento e apropriação.</span></div></div>
+        <div class="step" onclick="go('flash')"><div class="num">3</div><div><b>Flashcards</b><br><span class="small">Toque no cartão para virar.</span></div></div>
+        <div class="step" onclick="startQuiz()"><div class="num">4</div><div><b>Quiz FGV</b><br><span class="small">28 questões originais renumeradas.</span></div></div>
+      </div>
+    </section>
+
+    <section id="texto" class="screen">
+      <div class="card"><h3>DESPESAS ANTECIPADAS</h3>
+      <p><b>Definição:</b> pagamentos efetuados antes do respectivo fato gerador. Representam um <b>direito</b> da entidade.</p>
+      <p><b>Classificação:</b> ficam no <b>Ativo</b>. A parte realizável em até 12 meses fica no <b>Ativo Circulante</b>; o excedente fica no <b>Ativo Realizável a Longo Prazo</b>.</p>
+      <p><b>Regra de ouro:</b> pelo regime de competência, a despesa é apropriada mês a mês, conforme o benefício é consumido.</p></div>
+      <div class="card"><h3>RECEITAS ANTECIPADAS</h3>
+      <p><b>Definição:</b> valores recebidos antes da entrega do bem ou da prestação do serviço.</p>
+      <p><b>Classificação:</b> apesar do nome “receita”, inicialmente é <b>Passivo</b>, pois representa obrigação com o cliente.</p>
+      <p><b>Regra de ouro:</b> só vira receita na DRE quando ocorrer o fato gerador.</p></div>
+    </section>
+
+    <section id="lancamentos" class="screen">
+      <div class="card"><h3>Lançamentos contábeis — Despesa Antecipada</h3>
+        <div class="launch"><b>Na contratação / pagamento antecipado</b>
+          <div class="entry">D — Despesas Antecipadas / Seguros a Apropriar / Aluguéis a Apropriar <br>C — Caixa, Bancos ou Contas a Pagar</div>
+          <span class="small">Reconhece um direito no ativo. É fato permutativo.</span>
+        </div>
+        <div class="launch"><b>Na apropriação mensal</b>
+          <div class="entry">D — Despesa com Seguro / Aluguel / Serviço <br>C — Despesas Antecipadas / Seguros a Apropriar / Aluguéis a Apropriar</div>
+          <span class="small">A despesa vai para o resultado e o direito no ativo vai diminuindo.</span>
+        </div>
+      </div>
+      <div class="card"><h3>Lançamentos contábeis — Receita Antecipada</h3>
+        <div class="launch"><b>No recebimento antecipado</b>
+          <div class="entry">D — Caixa ou Bancos <br>C — Receita Antecipada / Adiantamento de Clientes</div>
+          <span class="small">Entra dinheiro, mas nasce uma obrigação no passivo.</span>
+        </div>
+        <div class="launch"><b>Quando ocorre o fato gerador</b>
+          <div class="entry">D — Receita Antecipada / Adiantamento de Clientes <br>C — Receita de Vendas ou Receita de Serviços</div>
+          <span class="small">Baixa o passivo e reconhece a receita na DRE.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="flash" class="screen">
+      <div class="card"><h3>Flashcards</h3><p class="small"><span id="fcCount"></span> • toque no cartão para virar.</p></div>
+      <div id="flashCard" class="flip" onclick="flipCard()"><div class="flip-inner"><div class="face front" id="fcFront"></div><div class="face back" id="fcBack"></div></div></div>
+    </section>
+
+    <section id="quiz" class="screen">
+      <div class="card"><h3>Quiz FGV</h3><p class="small" id="qCount"></p><div class="progress"><div id="qBar" class="bar"></div></div></div>
+      <div id="qText" class="questionBox"></div>
+      <div id="opts" class="options"></div>
+    </section>
+
+    <section id="answer" class="screen">
+      <div class="card"><h3>Resposta</h3><p class="small" id="answerTitle"></p></div>
+      <div id="answerBox" class="answerBox"></div>
+      <div class="launch"><b>Lembrete de lançamento</b>
+        <div class="entry" id="launchHint"></div>
+      </div>
+    </section>
+
+    <section id="finish" class="screen">
+      <div class="card"><h3>Trilha concluída</h3><p id="result"></p></div>
+      <button class="btn green" onclick="sendFinish()">Enviar conclusão para o WhatsApp</button>
+    </section>
+
+    <div class="nav">
+      <button class="btn secondary" onclick="back()">◀ Voltar</button>
+      <button class="btn" onclick="next()">Avançar ▶</button>
+      <button class="btn secondary" onclick="resetAll()">Reiniciar</button>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = {"questions": [{"text": "FGV - Of Inv Pol (PC PI)/PC PI/2026\n1)\nPara realizar as suas atividades externas, uma equipe de investigadores tem a propriedade de cinco veículos.\n \n\nEm 01/01/2024, foi contratado o seguro de dois anos dos veículos. O valor, de R$ 24.000, foi pago em duas parcelas iguais, em fevereiro e março do mesmo ano. A vigência do seguro teve início em 01/03/2024 e o seguro é apropriado mensalmente, de forma linear.\n \n\nConsiderando que a equipe apura mensalmente o seu resultado, assinale a opção correta em relação ao reconhecimento da despesa de seguros, de acordo com o Regime de Competência.\n\na)  R$ 24.000 em janeiro.\n\nb)  R$ 12.000 em fevereiro.\n\nc)  R$ 12.000 em março.\n\nd)  R$ 1.000 em abril.\n\ne)  zero em maio.", "answer": "D"}, {"text": "FGV - Ass Leg (ALERO)/ALERO/Técnico em Contabilidade/2026\n2)\nEm 01/01/2026, uma empresa de auditoria assinou contrato com cliente para prestação de serviços durante o primeiro semestre de 2026. Pelos serviços, a empresa recebeu, antecipadamente, na data da assinatura do contrato, R$ 240.000.\n \n\nO aumento em caixa teve como contrapartida\n\na)  receita antecipada, no ativo circulante.\n\nb)  receita antecipada, no passivo circulante.\n\nc)  receita antecipada, no passivo não circulante.\n\nd)  receita operacional, no resultado.\n\ne)  receita de prestação de serviços, no resultado.", "answer": "B"}, {"text": "FGV - Ass Leg (ALERO)/ALERO/Técnico em Contabilidade/2026\n3)\nEm 31/12/2025, uma entidade apresentava os seguintes saldos em seu Balanço Patrimonial: Fornecedores: R$ 10.000; Patrimônio Líquido: R$ 20.000; Disponibilidades: R$ 30.000.\n \n\nA obrigação com fornecedores deveria ser paga em 2 anos, no entanto, em janeiro de 2026, a entidade adiantou o pagamento, tendo pago R$ 9.200 para extinguir a obrigação.\n \n\nA diferença de R$ 800 entre o valor pago e o valor original da obrigação foi reconhecido pela entidade como\n\na)  outras receitas, na Demonstração do Resultado.\n\nb)  receita financeira, na Demonstração do Resultado.\n\nc)  receita operacional, na Demonstração do Resultado.\n\nd)  ativo circulante, no Balanço Patrimonial.\n\ne)  ativo realizável a longo prazo, no Balanço Patrimonial.", "answer": "B"}, {"text": "FGV - Ag (AGESAN RS)/AGESAN RS/Controle Financeiro e Contábil/2025\n4)\nA Cia Beta possui uma sala comercial, que aluga a terceiros. Em 01/06/2024, a Cia Beta acordou com a Cia Gama o aluguel da sala comercial por dois anos, tendo recebido, antecipadamente, R$ 120.000, correspondente a todo o valor do aluguel. A Cia Gama passou a ocupar o imóvel em 01/07/2024, mês do início da vigência do contrato.\n \n\nAssinale a opção que indica a classificação do aluguel recebido no Balanço Patrimonial da Cia Beta, em 31/12/2024.\na)  Passivo Circulante: R$ 24.000; Passivo não Circulante: RS 60.000.\nb)  Passivo Circulante: R$ 30.000; Passivo não Circulante: RS 60.000.\nc)  Passivo Circulante: R$ 60.000; Passivo não Circulante: RS 24.000.\nd)  Passivo Circulante: R$ 60.000; Passivo não Circulante: RS 30.000.\ne)  Passivo não Circulante: R$ 90.000.", "answer": "D"}, {"text": "FGV - Cont (Nittrans)/Nittrans/2025\n5)\nUma sociedade empresária contratou um especialista autônomo em informática, com salário mensal de R$ 7.000.\n\n\nEm junho de 2025, por solicitação do especialista, a remuneração do mês de julho foi paga de modo adiantado.\n\n\nA contrapartida da diminuição do caixa foi reconhecida em\n\na)  Ativo Circulante, no Balanço Patrimonial.\n\nb)  Passivo Circulante, no Balanço Patrimonial.\n\nc)  Despesa operacional, na Demonstração do Resultado.\n\nd)  Despesa não operacional, na Demonstração do Resultado.\n\ne)  Outras despesas operacionais, na Demonstração do Resultado.", "answer": "A"}, {"text": "FGV - Cont (Pref Caraguatatuba)/Pref Caraguatatuba/2024\n6)\nAssinale a opção que indica o reconhecimento de uma despesa antecipada de 30/11/2022\na)  Pagamento do seguro de 2023 de veículo.\nb)  Pagamento do aluguel do primeiro semestre de 2022.\nc)  Recebimento de dinheiro por receita cujo serviço será prestado em dezembro de 2022.\nd)  Pagamento dos salários dos funcionários que trabalharam em novembro de 2022.\ne)  Reconhecimento de distribuição de dividendos, que serão pagos em janeiro de 2023.", "answer": "A"}, {"text": "FGV - Prof NS (SES MT)/SES MT/Contador/2024\n7)\nUma sociedade empresária apresentava, em seu balanço patrimonial, o saldo de R$50.000 na conta “Receitas antecipadas”.\n \n\nEssa conta é classificada como\na)  Ativo.\nb)  Passivo.\nc)  Redutora do Ativo.\nd)  Patrimônio Líquido.", "answer": "B"}, {"text": "FGV - Aud CE (TCE-PA)/TCE PA/Administrativa/Contabilidade/2024\n8)\nEm 30/06/2024, um curso de informática recebeu R$20.000, referentes à mensalidade de julho de seus alunos.\n \n\nO recebimento gerou um aumento no caixa que teve como contrapartida\na)  um aumento no passivo.\nb)  um aumento na receita.\nc)  uma diminuição no ativo.\nd)  um aumento na despesa.\ne)  nada, pois não houve contrapartida neste momento.", "answer": "A"}, {"text": "FGV - Bach (CFC)/CFC/1º Exame de Suficiência/2024\n9)\nUma sociedade empresária apresenta saldo de R$80.000 na conta “Despesas antecipadas”. Nas Demonstrações contábeis, essa conta é apresentada como\na)  ativo, no balanço patrimonial.\nb)  passivo, no balanço patrimonial.\nc)  outras despesas, na demonstração do resultado do exercício.\nd)  despesas operacionais, na demonstração do resultado do exercício.", "answer": "A"}, {"text": "FGV - ATTM (Pref Nova Iguaçu)/Pref Nova Iguaçu/2024\n10)\nEm 01/01/2024, uma sociedade empresária adquiriu um pacote de telefonia e internet para os seus funcionários, com duração de três anos. O preço do pacote era de R$36.000 e os serviços foram disponibilizados imediatamente\n \n\nCom a adesão ao plano, a empresa de telefonia vendeu e entregou aparelhos celulares à sociedade empresária por R$27.000, para pagamento em um ano. Os mesmos aparelhos eram vendidos em uma loja por R$40.000. A vida útil estimada dos aparelhos celulares foi de 3 anos, e não foi considerado valor residual.\n \n\nAssinale a opção que indica a despesa antecipada reconhecida no ativo circulante da sociedade empresária em 01/01/2024.\n\na)  R$12.000.\n\nb)  R$21.000.\n\nc)  R$27.000.\nd)  R$39.000.\n\ne)  R$63.000.", "answer": "A"}, {"text": "FGV - AGC (EPE)/EPE/Contabilidade/2024\n11)\nEm preparação para a cobertura da Copa do Mundo de 2026, uma emissora de televisão escalou, em 2024, os jornalistas que iriam viajar para os países sede.\n\n\nA emissora programou treinamentos de espanhol e de inglês para esses jornalistas em 2025 e estimou que seriam gastos R$50.000 com o treinamento. Do valor, metade foi paga em junho de 2024 e o restante será pago em junho de 2025.\n\n\nNo Balanço Patrimonial, elaborado semestralmente, deve-se reconhecer, em 30/06/2024,\n\na) não deve haver reconhecimento.\n\nb) provisão para treinamento de R$25.000.\n\nc)  provisão para treinamento de R$50.000.\n\nd) despesas antecipadas de R$25.000.\n\ne) despesas antecipadas de R$50.000.", "answer": "D"}, {"text": "FGV - Cont (Pref Nova Iguaçu)/Pref Nova Iguaçu/2024\n12)\nEm janeiro de 2023, uma loja recebeu R$10.000 de um cliente, que tinha o objetivo de comprar um aparelho celular. O cliente iria viajar e a loja deixou o aparelho separado em uma gaveta. Em fevereiro, o celular foi furtado da gaveta, de modo que foi substituído por outro, do mesmo modelo. O cliente buscou o celular em março, quando a venda foi concretizada.\n \n\nAssinale a opção que indica a contrapartida do aumento de R$10.000 no caixa da loja, em janeiro.\na)  Receita antecipada, no ativo circulante.\nb)  Receita antecipada, no passivo circulante.\nc)  Despesa antecipada, no passivo circulante.\nd)  Receita de vendas, na demonstração do resultado do exercício.\ne)  Receita operacional, na demonstração do resultado do exercício.", "answer": "B"}, {"text": "FGV - AMCI (CGM Niterói)/Pref Niterói/Ciências Contábeis/2024\n13)\nUma sociedade empresária adquiriu, em 01/12/2023, um aparelho de ar condicionado para o escritório por R$6.000. A sociedade empresária estimava utilizar o ar condicionado durante três anos. A instalação do ar condicionado custou R$1.500.\n \n\nAlém disso, a sociedade empresária adquiriu, na mesma data, a garantia estendida, vigente até o final da vida útil estimada, por R$720. Ainda, pagou R$2.100, pelo direito de ter um serviço pontual de manutenção preventiva do ativo, prevista para ser realizada, anualmente, em 28 de julho dos anos de 2024, 2025 e 2026, e comprou peças sobressalentes para futuros reparos por R$1.200.\n \n\nAssinale a opção que indica o montante classificado como Despesas Antecipadas no Ativo Realizável a Longo Prazo, no Balanço Patrimonial da sociedade empresária em 31/12/2023:\na)  R$460,00.\nb)  R$1.860,00.\nc)  R$1.880,00.\nd)  R$2.260,00.\ne)  R$2.280,00.", "answer": "B"}, {"text": "FGV - Cont (CGM RJ)/Pref RJ/2023\n14)\nUma empresa adquiriu à vista, em 01/01/2023, um seguro no valor de R$ 9.000,00 para o prédio administrativo. O referido seguro tem vigência entre 01/01/2023 e 31/12/2023.\n \n\nNesse caso, o contador deve contabilizar os lançamentos de reconhecimento inicial e de apropriação da despesa pelo regime de competência, respectivamente:\n\na)  Débito – Caixa/Bancos (Ativo Circulante) R$ 9.000,00\n\nCrédito – Seguros Antecipados (Ativo Circulante) R$ 9.000,00\n\ne\n\nDébito – Despesas com Seguros (Ativo Circulante) R$ 750,00\n\nCrédito – Seguros Antecipados (Ativo Circulante) R$ 750,00;\nb)  Débito – Despesas com Seguros (Despesa) R$ 9.000,00\n\nCrédito – Seguros Antecipados (Ativo Circulante) R$ 9.000,00\n\ne\n\nDébito – Seguros Antecipados (Ativo Circulante) R$ 750,00\n\nCrédito – Caixa/Bancos (Ativo Circulante) R$ 750,00;\nc)  Débito – Seguros Antecipados (Ativo Circulante) R$ 9.000,00\n\nCrédito – Caixa/Bancos (Ativo Não Circulante) R$ 9.000,00\n\ne\n\nDébito – Despesas com Seguros (Passivo) R$ 750,00\n\nCrédito – Seguros Antecipados (Ativo Não Circulante) R$ 750,00;\nd)  Débito – Seguros Antecipados (Ativo Circulante) R$ 9.000,00\n\nCrédito – Caixa/Bancos (Ativo Circulante) R$ 9.000,00\n\ne\n\nDébito – Despesas com Seguros (Despesa) R$ 750,00\n\nCrédito – Seguros Antecipados (Ativo Circulante) R$ 750,00;\ne)  Débito – Seguros Antecipados (Ativo Circulante) R$ 8.250,00\n\nCrédito – Caixa/Bancos (Ativo Circulante) R$ 8.250,00\n\ne\n\nDébito – Despesas com Seguros (Despesa) R$ 750,00\n\nCrédito – Seguros Antecipados (Ativo Circulante) R$ 750,00.", "answer": "D"}, {"text": "FGV - ContLeg (CM Taubaté)/CM Taubaté/2022\n15)\nUma entidade paga, de modo adiantado, o salário de seus empregados, sempre no primeiro dia do mês a ser trabalhado.\n \n\nAssinale a opção que indica o efeito nos elementos patrimoniais no momento do pagamento do salário.\n\na)  Aumento no ativo e diminuição no ativo.\n\nb)  Diminuição no ativo e diminuição no passivo.\n\nc)  Diminuição no ativo e diminuição no patrimônio líquido.\n\nd)  Aumento no passivo e diminuição no patrimônio líquido.\n\ne)  Aumento no patrimônio líquido e diminuição no patrimônio líquido.", "answer": "A"}, {"text": "FGV - Ag Pol (RN)/PC RN/2021\n16)\nTexto 1\nEm 01/07/2020, a Cia. Alfa contratou um seguro para a sua frota de veículos, com cobertura de um ano a partir da contratação, no valor de R$ 90.000,00, que foram pagos à vista na assinatura do contrato.\n \n\nNo registro dessa transação (texto 1), o lançamento a débito será em uma conta de:\n\na)  ajustes patrimoniais;\n\nb)  ativo;\n\nc)  despesa;\n\nd)  passivo;\n\ne)  perda.", "answer": "B"}, {"text": "FGV - Ag Pol (RN)/PC RN/2021\n17)\nTexto 1\nEm 01/07/2020, a Cia. Alfa contratou um seguro para a sua frota de veículos, com cobertura de um ano a partir da contratação, no valor de R$ 90.000,00, que foram pagos à vista na assinatura do contrato.\n \n\nAo final do exercício de 2020 (texto 1), a despesa com seguros da frota de veículos apresentada na demonstração do resultado do exercício da Cia. Alfa deverá totalizar:\n\na)  R$ 90.000,00;\n\nb)  R$ 45.000,00;\n\nc)  R$ 37.500,00;\n\nd)  R$ 7.500,00;\n\ne)  R$ 0,00.", "answer": "B"}, {"text": "FGV - AnA (FunSaúde CE)/FunSaúde CE/Contabilidade/2021\n18)\nEm janeiro de X0, uma sociedade empresária comprou passagens aéreas no valor de R$ 6.000, para seus funcionários participarem de um congresso em junho de X0. O valor foi pago em duas parcelas iguais, em fevereiro e março de X0.\n \n\nEm maio, o congresso foi adiado para outubro e a empresa teve que pagar R$ 1.200 para remarcar as passagens.\n \n\nEm outubro, os funcionários viajaram e participaram do congresso.\n \n\nAssinale a opção que indica a contabilização da despesa com a viagem, de acordo com o Regime de Competência.\na)  R$ 6.000 em janeiro e R$ 1.200 em maio.\nb)  R$ 3.000 em fevereiro, R$ 3.000 em março e R$ 1.200 em maio.\nc)  R$ 6.000 em junho.\nd)  R$ 6.000 em outubro.\ne)  R$ 7.200 em outubro.", "answer": "E"}, {"text": "FGV - Tec (FunSaúde CE)/FunSaúde CE/Contabilidade/2021\n19)\nEm 02/11/X0, uma sociedade empresária pagou R$ 96.000, a título de 24 meses de aluguel antecipado de uma sala comercial, a ser ocupada a partir de 01/12/X0. Este contrato é considerado um ativo de baixo valor para a sociedade empresária.\n \n\nAssinale a opção que indica a contabilização do aluguel antecipado no balanço patrimonial semestral da sociedade empresária em 30/06/X1.\na)  Ativo Circulante: R$ 24.000; Ativo Realizável a Longo Prazo: R$ 40.000.\nb)  Ativo Circulante: R$ 24.000; Ativo Realizável a Longo Prazo: R$ 44.000.\nc)  Ativo Circulante: R$ 48.000; Ativo Realizável a Longo Prazo: R$ 16.000.\nd)  Ativo Circulante: R$ 48.000; Ativo Realizável a Longo Prazo: R$ 20.000.\ne)  Ativo Circulante: R$ 68.000.", "answer": "D"}, {"text": "FGV - Ass Leg (ALERO)/ALERO/Técnico em Contabilidade/2018\n20)\nEm 01/04/2017, uma entidade pagou antecipadamente o seguro de seus veículos com vigência de quatro anos, no valor de R$ 96.000, com início de utilização imediata.\n \n\nAssinale a opção que indica a contabilização da despesa antecipada com seguro no Balanço patrimonial da entidade, em 31/12/2017.\n\na) Ativo Circulante: R$ 18.000 / Ativo não Circulante: R$ 78.000.\n\nb) Ativo Circulante: R$ 24.000 / Ativo não Circulante: R$ 54.000.\n\nc) Ativo Circulante: R$ 24.000 / Ativo não Circulante: R$ 72.000.\n\nd) Ativo Circulante: R$ 42.000 / Ativo não Circulante: R$ 54.000.\n\ne) Ativo Circulante: 0 / Ativo não Circulante: R$ 78.000.", "answer": "B"}, {"text": "FGV - Ana Leg (ALERO)/ALERO/Contabilidade/2018\n21)\nEm 02/01/2017, uma empresa começou uma obra em sua sede. Na data, ela alugou um depósito para guardar os móveis, pagando aluguel antecipado de um ano, no valor de R$6.000,00.\n \n\nOs móveis foram transferidos para o depósito, em 01/02/2017, e foram, em sua maioria, retornados para a sede da empresa, em 01/10/2017. A obra acabou em 31/12/2017.\n \n\nAssinale a opção correta em relação à apropriação da despesa de aluguel do galpão, considerando que a empresa segue o Regime de Competência.\n\na) Despesa de R$500,00, nos meses de janeiro a dezembro.\n\nb) Despesa de R$667,00, nos meses de janeiro a setembro.\n\nc) Despesa de R$667,00, nos meses de fevereiro a outubro.\n\nd) Despesa de R$750,00, nos meses de fevereiro a setembro.\n\ne) Despesa de R$1.200,00, no mês de fevereiro.", "answer": "A"}, {"text": "FGV - Cons Leg (ALERO)/ALERO/Assessoramento em Orçamentos/2018\n22)\nUma empresa tinha 20.000 empregados. Em 02/01/2017, a empresa vendeu o direito sobre a sua folha de pagamento para um banco por cinco anos, por R$ 500.000, que foram recebidos na data. No contrato, está previsto que parte do valor poderá ser devolvida se o número de funcionários diminuir drasticamente.\n\n \n\nAssinale a opção que indica a correta contabilização da transação nas demonstrações contábeis da empresa.\n\na) D - Caixa 500.000 C - Receita a apropriar\n\nb) D - Caixa 500.000 C - Receita\n\nc) D - Ativo Intangível 500.000 C - Receita\n\nd) D - Ativo Intangível 500.000 C - Receita recebida antecipadamente\n\ne) D - Caixa 500.000 C - Outras receitas operacionais", "answer": "A"}, {"text": "FGV - Ass SG (COMPESA)/COMPESA/Técnico em Contabilidade/2018\n23)\nEm 02/01/2017, uma entidade contratou uma apólice de seguro com vigência anual, a partir de 01/02/2017. O pagamento foi feito em quatro parcelas iguais de R$ 600 cada, que venceram no primeiro dia útil de março, abril, maio e junho de 2017.\n\n\nCom base nas informações acima, assinale a opção que apresenta a contabilização da despesa de seguro pela entidade, de acordo com o Regime de Competência.\na) Despesa de R$ 2.400, em janeiro de 2017.\nb) Despesa de R$ 2.400, em fevereiro de 2017.\nc) Despesa de R$ 600 em março, abril, maio e junho de 2017.\nd) Despesa de R$ 200, de janeiro a dezembro de 2017.\ne) Despesa de R$ 200, de fevereiro de 2017 a janeiro de 2018.", "answer": "E"}, {"text": "FGV - Ass SG (COMPESA)/COMPESA/Técnico em Contabilidade/2018\n24)\nEm 30/07/2017, uma entidade pagou aluguel antecipado por três anos, a partir de agosto de 2017, no valor total de R$ 144.000.\n\n\nAssinale a opção que indica a contabilização da despesa antecipada com aluguel no Balanço Patrimonial da entidade, em 31/12/2017.\na) R$ 48.000 no Ativo Circulante e R$ 28.000 no Ativo Realizável a Longo Prazo.\nb) R$ 48.000 no Ativo Circulante e R$ 76.000 no Ativo Realizável a Longo Prazo.\nc) R$ 48.000 no Ativo Circulante e R$ 96.000 no Ativo Realizável a Longo Prazo.\nd) R$ 68.000 no Ativo Circulante e R$ 56.000 no Ativo Realizável a Longo Prazo.\ne) R$ 68.000 no Ativo Circulante e R$ 76.000 no Ativo Realizável a Longo Prazo.", "answer": "B"}, {"text": "FGV - Tec Por (CODEBA)/CODEBA/Apoio Administrativo/2016\n25)\nEm 31/12/2015 uma empresa não possuía em seus ativos operações classificadas como despesas antecipadas.\n \n\nEm 02 de janeiro de 2016 a empresa realizou as seguintes operações:\n\n    Compra à vista de estoque com expectativa de venda nos próximos dois anos por R$ 20.000.\n    Compra à vista de carro a ser utilizado nos negócios da empresa pelos próximos cinco anos a partir de janeiro de 2015 por R$ 50.000.\n    Pagamento dos salários de dezembro de 2015 no valor de R$ 10.000.\n    Contratação e pagamento de seguro antecipado do carro por dois anos a partir de janeiro de 2015 por R$ 24.000.\n    Contratação de aluguel antecipado por três anos a partir de fevereiro de 2015 por R$ 108.000.\n\nAssinale a opção que indica o valor das despesas antecipadas no Ativo Não Circulante da empresa, em 31/01/2016.\n\na)  R$ 11.000.\n\nb)  R$ 12.000.\n\nc)  R$ 72.000.\n\nd)  R$ 83.000\n\ne)  R$ 124.000.", "answer": "A"}, {"text": "FGV - Ass SG (COMPESA)/COMPESA/Técnico de Contabilidade/2014\n26)\nOs montantes recebidos por meio das transações relacionadas a seguir, realizadas em 1º de março, devem ser contabilizados como Receita Antecipada, à exceção de um. Assinale-o.\n\na) Um marceneiro recebe a encomenda de um armário que ficará pronto em dois meses. Na ocasião, recebe 60% do valor cobrado.\nb) Um locador recebe o aluguel de abril de seu locatório, que vai estar em viagem.\nc) Uma loja vende um vestido para um cliente, que faz o pagamento, mas deixa a roupa para fazer bainha.\nd) Uma empresa aérea vende uma passagem para uma viagem que será feita em julho.\ne) Um consultor recebe metade do valor cobrado para uma consultoria a ser realizada entre os meses de abril e julho.", "answer": "C"}, {"text": "FGV - Ass SG (COMPESA)/COMPESA/Técnico de Contabilidade/2014\n27)\nDurante o mês de dezembro de 2013, uma empresa realizou as seguintes transações:\n\n    Contratou e pagou o seguro dos caminhões que serão usados para transporte por dois anos, a partir de janeiro de 2014, no valor total de R$ 24.000,00.\n\n     Comprou material de escritório a ser utilizado pelos seis meses seguintes por R$ 600,00.\n\n    Fechou contrato para aluguel de um galpão que será utilizado nos negócios da empresa por um semestre, a partir de fevereiro de 2014, por R$ 1.200,00.\n\nConsidere que, até 01/12/2013, a empresa não possuía outras operações classificadas como despesas antecipadas.\n\n\nCom base nas informações acima, o valor das despesas antecipadas no Ativo Circulante da empresa, em 31/12/2013, é de\na) R$ 12.000,00.\nb) R$ 12.600,00.\nc) R$ 13.200,00.\nd) R$ 24.000,00.\ne) R$ 25.200,00.", "answer": "A"}, {"text": "FGV - PNS (SEDUC AM)/SEDUC AM/Contador/2014\n28)\nEm 01 de janeiro de 2014, uma empresa assinou o contrato de aluguel, para instalar sua nova sede, por R$ 10.000,00 mensais. Na ocasião ela pagou antecipadamente o primeiro semestre de 2014.\n \n\nO local ficou dois meses em obras e começou a funcionar como sede da empresa somente em 01 de março de 2014. Com as obras foram gastos R$ 50.000,00.\n \n\nDe acordo com o Regime de Competência, o valor a ser apropriado como despesa de aluguel, em fevereiro de 2014, foi de\n\na)  zero, uma vez que o valor do aluguel foi pago em janeiro.\n\nb)  zero, uma vez que a empresa só passou a funcionar em março.\n\nc)  R$ 10.000,00, uma vez que esse era o valor mensal do aluguel.\n\nd)  R$ 25.000,00, uma vez que esse foi o valor mensal da obra.\n\ne)  R$ 50.000,00, uma vez que esse foi o valor da obra.", "answer": "C"}], "cards": [{"front": "Como são classificadas as despesas antecipadas quanto à sua natureza patrimonial?", "back": "Como um direito da entidade."}, {"front": "Em qual grupo do Balanço Patrimonial são registradas as despesas antecipadas que se realizarão no exercício seguinte?", "back": "Ativo Circulante."}, {"front": "Onde são contabilizadas as despesas antecipadas com prazo de realização superior a 12 meses após o balanço?", "back": "Ativo Realizável a Longo Prazo."}, {"front": "As despesas antecipadas representam pagamentos efetuados em período _____ ao seu fato gerador.", "back": "Anterior"}, {"front": "Segundo a Lei $6.404/76$, o que representam as despesas antecipadas?", "back": "Aplicações de recursos em despesas do exercício seguinte."}, {"front": "No contexto de seguros, o que é o 'prêmio'?", "back": "O valor pago pelo segurado para contratar a apólice."}, {"front": "Qual é o documento que formaliza a cobertura do seguro para o segurado?", "back": "Apólice."}, {"front": "Qual é o termo que define o período de validade de um contrato de seguro?", "back": "Vigência."}, {"front": "Qual é o fato gerador da despesa de seguro para fins de contabilização?", "back": "A emissão da apólice."}, {"front": "No regime de competência, o reconhecimento da despesa independe do _____.", "back": "Pagamento"}, {"front": "Como é calculada a apropriação mensal de uma despesa antecipada de seguros?", "back": "$\\frac{\\text{Valor do Prêmio}}{\\text{Meses de Vigência}}$"}, {"front": "Qual lançamento contábil deve ser feito mensalmente para reconhecer a despesa de seguro já paga?", "back": "Débito em Despesa de Seguro e crédito em Seguros a Apropriar (Ativo)."}, {"front": "A apropriação mensal de despesas antecipadas segue qual critério de rateio temporal?", "back": "Pro rata temporis."}, {"front": "Cite dois exemplos comuns de despesas antecipadas além do seguro.", "back": "Aluguel e assinaturas de jornais/revistas."}, {"front": "A contratação de um seguro com pagamento à vista é considerada um fato contábil _____.", "back": "Permutativo"}, {"front": "O que caracteriza uma receita antecipada?", "back": "O recebimento de valores antes da ocorrência do fato gerador da receita."}, {"front": "As receitas antecipadas criam uma _____ para a entidade perante o cliente.", "back": "Obrigação"}, {"front": "Em qual grupo do Balanço Patrimonial as receitas antecipadas são classificadas?", "back": "Passivo (Circulante ou Não Circulante)."}, {"front": "Qual regime contábil é a regra geral para o reconhecimento de receitas e despesas?", "back": "Regime de Competência."}, {"front": "Qual regime contábil foca exclusivamente na movimentação financeira de caixa?", "back": "Regime de Caixa."}, {"front": "Em qual demonstração contábil o regime de caixa é utilizado como exceção?", "back": "Demonstração dos Fluxos de Caixa (DFC)."}, {"front": "Qual é a base de reconhecimento de receitas no regime de competência?", "back": "O fato gerador."}, {"front": "Receita Antecipada: Débito em _____ / Crédito em Passivo (Receita Antecipada).", "back": "Caixa ou Bancos"}, {"front": "O termo 'adiantamento de clientes' é sinônimo de qual conceito contábil?", "back": "Receita antecipada."}, {"front": "Por que o adiantamento de clientes é um passivo?", "back": "Porque a empresa tem a obrigação de entregar bens ou prestar serviços futuramente."}, {"front": "Como é classificada a conta 'Adiantamento a Fornecedores'?", "back": "Como um Ativo (Direito)."}, {"front": "A conta 'Imposto a Recuperar' é classificada como Ativo ou Passivo?", "back": "Ativo."}, {"front": "Como é classificada a conta 'Adiantamento a Empregados'?", "back": "Como um Ativo (Direito da empresa)."}, {"front": "No momento do recebimento de um adiantamento, a empresa reconhece lucro?", "back": "Não, pois o fato gerador da receita ainda não ocorreu."}, {"front": "Qual é o efeito patrimonial imediato do recebimento de um adiantamento de cliente no Passivo?", "back": "Aumento das obrigações (Passivo Exigível)."}, {"front": "As despesas antecipadas costumam ser parcelas _____ significativas que as despesas comuns da entidade.", "back": "Menos"}, {"front": "Se uma empresa paga $180.000$ por um seguro de $24$ meses, qual o valor da despesa mensal?", "back": "$7.500$"}, {"front": "Uma apólice de $24$ meses contratada em Maio terá quantos meses apropriados como despesa no primeiro ano?", "back": "8 meses (Maio a Dezembro)."}, {"front": "Em um contrato de seguro de $24$ meses, a parcela que excede os primeiros $12$ meses após o balanço vai para o _____.", "back": "Ativo Realizável a Longo Prazo"}, {"front": "Qual a principal diferença entre regime de competência e regime de caixa?", "back": "A competência foca no fato gerador e o caixa foca no pagamento/recebimento."}, {"front": "O aluguel pago antecipadamente é um exemplo de _____.", "back": "Despesa antecipada (Ativo)"}, {"front": "Ao prestar o serviço referente a um adiantamento já recebido, qual conta do passivo deve ser baixada?", "back": "Receitas Antecipadas (ou Adiantamento de Clientes)."}, {"front": "O imposto a recolher, diferentemente do imposto a recuperar, é uma _____.", "back": "Obrigação (Passivo)"}, {"front": "A emissão da nota fiscal de uma venda a prazo gera o reconhecimento imediato da _____.", "back": "Receita de vendas"}, {"front": "O que ocorre com a conta de 'Despesas Antecipadas' à medida que o tempo passa?", "back": "Ela é reduzida mensalmente contra uma conta de despesa no resultado."}, {"front": "Se o pagamento do prêmio do seguro for parcelado, o valor total do direito ainda deve ser reconhecido na contratação?", "back": "Sim, pelo regime de competência, baseado no fato gerador (emissão da apólice)."}, {"front": "O adiantamento recebido para mercadorias que ainda serão produzidas deve ser lançado como _____.", "back": "Passivo (Receita Antecipada)"}, {"front": "O que acontece com o Patrimônio Líquido no momento exato do registro inicial de uma despesa antecipada?", "back": "Não se altera, pois é um fato permutativo entre contas do ativo."}, {"front": "Qual a natureza da conta 'Seguros a Pagar' se a empresa ainda não quitou o prêmio?", "back": "Obrigação (Passivo Circulante)."}, {"front": "Onde as assinaturas de revistas pagas antecipadamente devem aparecer no balanço?", "back": "No Ativo (Despesas Antecipadas)."}, {"front": "Para o segurado, o seguro é um exemplo de serviço onde primeiro se _____ para depois utilizar.", "back": "Paga"}, {"front": "O reconhecimento futuro de despesas apropriadas mensalmente segue o princípio da _____.", "back": "Competência"}, {"front": "Receita antecipada é uma conta de resultado?", "back": "Não, é uma conta patrimonial (Passivo)."}, {"front": "O que define se uma despesa antecipada é Circulante ou Não Circulante?", "back": "O período de tempo em que a despesa será efetivamente incorrida/realizada."}, {"front": "Qual o impacto inicial no caixa ao receber uma receita antecipada?", "back": "Aumento das disponibilidades (Ativo)."}]};
+let screen='home', historyStack=[];
+let fc=0, q=0, selected={}, score=0;
+
+function save(){ localStorage.setItem('pm_antecipadas', JSON.stringify({fc,q,selected,score,unlocked:!document.getElementById('main').classList.contains('hidden'),name:document.getElementById('studentName').value})); }
+function load(){
+  try{const s=JSON.parse(localStorage.getItem('pm_antecipadas')||'{}'); if(s.unlocked) unlock(false); fc=s.fc||0; q=s.q||0; selected=s.selected||{}; score=s.score||0; }catch(e){}
+}
+function sendWhatsApp(){
+  const name=document.getElementById('studentName').value.trim();
+  if(!name){ alert('Digite o nome do aluno para liberar.'); return; }
+  const msg=encodeURIComponent('Professor Moreira, meu nome é '+name+' e vou iniciar a trilha de Despesas e Receitas Antecipadas.');
+  window.open('https://wa.me/5561985323574?text='+msg,'_blank');
+  unlock(true);
+}
+function unlock(goHome){ document.getElementById('lock').classList.add('hidden'); document.getElementById('main').classList.remove('hidden'); if(goHome) go('home'); save(); }
+function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); if(screen!==id) historyStack.push(screen); screen=id; render(); save(); }
+function back(){ if(screen==='answer'){go('quiz'); return;} const last=historyStack.pop()||'home'; document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(last).classList.add('active'); screen=last; render(); }
+function next(){
+  if(screen==='home') go('texto');
+  else if(screen==='texto') go('lancamentos');
+  else if(screen==='lancamentos') go('flash');
+  else if(screen==='flash'){ fc=Math.min(fc+1, DATA.cards.length-1); renderFlash(); save(); }
+  else if(screen==='quiz') showAnswer();
+  else if(screen==='answer'){ q++; if(q>=DATA.questions.length) finish(); else go('quiz'); }
+  else if(screen==='finish') go('home');
+}
+function render(){
+  if(screen==='flash') renderFlash();
+  if(screen==='quiz') renderQuiz();
+  if(screen==='answer') renderAnswer();
+}
+function renderFlash(){
+  document.getElementById('flashCard').classList.remove('virado');
+  const c=DATA.cards[fc];
+  document.getElementById('fcFront').textContent=c.front;
+  document.getElementById('fcBack').textContent=c.back;
+  document.getElementById('fcCount').textContent='Cartão '+(fc+1)+' de '+DATA.cards.length;
+}
+function flipCard(){ document.getElementById('flashCard').classList.toggle('virado'); }
+function startQuiz(){ q=0; score=0; selected={}; go('quiz'); }
+function renderQuiz(){
+  const item=DATA.questions[q];
+  document.getElementById('qCount').textContent='Questão '+(q+1)+' de '+DATA.questions.length;
+  document.getElementById('qBar').style.width=((q)/DATA.questions.length*100)+'%';
+  document.getElementById('qText').textContent=item.text;
+  const opts=document.getElementById('opts'); opts.innerHTML='';
+  ['A','B','C','D','E'].forEach(l=>{
+    if(item.text.includes(l.toLowerCase()+')') || item.text.includes(l+')')) {
+      const b=document.createElement('button'); b.className='opt'; b.textContent='Marcar alternativa '+l;
+      if(selected[q]===l) b.classList.add('sel');
+      b.onclick=()=>{selected[q]=l; renderQuiz(); save();};
+      opts.appendChild(b);
+    }
+  });
+}
+function showAnswer(){ if(!selected[q]){ alert('Marque uma alternativa antes de avançar.'); return; } if(selected[q]===DATA.questions[q].answer) score++; go('answer'); }
+function renderAnswer(){
+  const item=DATA.questions[q], sel=selected[q]||'-';
+  document.getElementById('answerTitle').textContent='Questão '+(q+1);
+  document.getElementById('answerBox').innerHTML='Gabarito: '+item.answer+'<br><span style="font-size:15px">Você marcou: '+sel+'</span>';
+  document.getElementById('launchHint').innerHTML=getHint(item.text);
+}
+function getHint(t){
+  if(/recebeu|recebimento|cliente|receita antecipada|adiantamento de clientes/i.test(t)) return 'D — Caixa/Bancos<br>C — Receita Antecipada ou Adiantamento de Clientes<br><br>Depois do fato gerador:<br>D — Receita Antecipada<br>C — Receita de Vendas/Serviços';
+  return 'Na contratação:<br>D — Despesa Antecipada / Seguros a Apropriar<br>C — Caixa/Bancos ou Contas a Pagar<br><br>Na apropriação:<br>D — Despesa<br>C — Despesa Antecipada';
+}
+function finish(){ document.getElementById('result').innerHTML='Aluno: <b>'+(document.getElementById('studentName').value||'')+'</b><br>Acertos: <b>'+score+'</b> de '+DATA.questions.length; go('finish'); }
+function sendFinish(){
+  const name=document.getElementById('studentName').value.trim()||'Aluno';
+  const msg=encodeURIComponent('Professor Moreira, eu, '+name+', concluí a trilha de Despesas e Receitas Antecipadas. Acertos: '+score+' de '+DATA.questions.length+'.');
+  window.open('https://wa.me/5561985323574?text='+msg,'_blank');
+}
+function resetAll(){ if(confirm('Reiniciar a trilha?')){ localStorage.removeItem('pm_antecipadas'); location.reload(); } }
+load(); renderFlash();
+</script>
+</body>
+</html>
